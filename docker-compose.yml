@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    ports:
+      - "6333:6333"      # HTTP API
+      - "6334:6334"      # gRPC API
+    environment:
+      # Optional: enable HTTPS
+      # QDRANT_TLS_ENABLED: "false"
+      QDRANT_API_KEY: ""  # Empty = no auth required (local only)
+    volumes:
+      # Persistent storage: data survives container restarts
+      - qdrant_storage:/qdrant/storage
+    networks:
+      - rag-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6333/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  qdrant_storage:
+    driver: local
+
+networks:
+  rag-network:
+    driver: bridge
+
+# ──────────────────────────────────────────────────────────────────────
+# Usage:
+#
+#   Start:     docker-compose up -d
+#   Stop:      docker-compose down
+#   View logs: docker-compose logs -f qdrant
+#   Clean:     docker-compose down -v  (WARNING: deletes data!)
+#
+# After starting, Qdrant will be available at:
+#   - HTTP:  http://localhost:6333
+#   - gRPC:  localhost:6334
+#
+# ──────────────────────────────────────────────────────────────────────
